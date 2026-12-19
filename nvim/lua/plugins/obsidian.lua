@@ -14,6 +14,10 @@ vim.cmd.packadd("obsidian.nvim")
 
 require("obsidian").setup({
 
+  -- Clean up the `:Obsidian*` command namespace; use `:Obsidian <subcommand>`
+  -- (e.g. `:Obsidian backlinks`) instead of the legacy `:ObsidianBacklinks` form.
+  legacy_commands = false,
+
   -- ── Workspaces ────────────────────────────────────────────────────────────
   -- Each entry is a vault. The first matching workspace is used.
   workspaces = {
@@ -73,7 +77,9 @@ require("obsidian").setup({
   open_notes_in = "current",
 
   -- Always generate [[wikilinks]], never [text](path.md) markdown links.
-  preferred_link_style = "wiki",
+  link = {
+    style = "wiki",
+  },
 
   -- ── Daily notes ───────────────────────────────────────────────────────────
   daily_notes = {
@@ -101,55 +107,49 @@ require("obsidian").setup({
 
   -- ── Frontmatter ───────────────────────────────────────────────────────────
   -- Auto-stamp created date, aliases, and tags on every new note.
-  note_frontmatter_func = function(note)
-    local out = {
-      id      = note.id,
-      aliases = note.aliases,
-      tags    = note.tags,
-    }
-    -- Preserve any extra metadata already on the note.
-    if note.metadata ~= nil and not vim.tbl_isempty(note.metadata) then
-      for k, v in pairs(note.metadata) do
-        out[k] = v
+  frontmatter = {
+    func = function(note)
+      local out = {
+        id      = note.id,
+        aliases = note.aliases,
+        tags    = note.tags,
+      }
+      -- Preserve any extra metadata already on the note.
+      if note.metadata ~= nil and not vim.tbl_isempty(note.metadata) then
+        for k, v in pairs(note.metadata) do
+          out[k] = v
+        end
       end
-    end
-    -- Stamp created date once; never overwrite it on subsequent saves.
-    if out.created == nil then
-      out.created = os.date("%Y-%m-%d")
-    end
-    return out
-  end,
-
-  -- ── Follow URL ────────────────────────────────────────────────────────────
-  -- Open URLs with the macOS default browser via `open`.
-  follow_url_func = function(url)
-    vim.fn.jobstart({ "open", url }, { detach = true })
-  end,
+      -- Stamp created date once; never overwrite it on subsequent saves.
+      if out.created == nil then
+        out.created = os.date("%Y-%m-%d")
+      end
+      return out
+    end,
+  },
 
   -- ── Attachments ───────────────────────────────────────────────────────────
+  -- URLs/attachments open via vim.ui.open, which already shells out to macOS's
+  -- `open` by default — no custom follow_url_func needed.
   attachments = {
     -- Folder for pasted images / attachments (relative to vault root).
-    img_folder = "assets/imgs",
+    folder = "assets/imgs",
   },
 
   -- ── Keymaps ───────────────────────────────────────────────────────────────
-  -- All keymaps only activate in Obsidian-managed markdown buffers.
-  mappings = {
-    -- Follow link under cursor (or create note if it doesn't exist).
-    ["<CR>"]  = {
-      action = function() return require("obsidian").util.gf_passthrough() end,
-      opts   = { buffer = true, expr = true, desc = "Follow / create link" },
-    },
-    -- Toggle checkbox state (cycles through checkboxes defined in ui above).
-    ["<leader>oc"] = {
-      action = function() return require("obsidian").util.toggle_checkbox() end,
-      opts   = { buffer = true, desc = "Toggle checkbox" },
-    },
-    -- Smart action: in normal mode follows link; in visual creates a link.
-    ["<leader>oa"] = {
-      action = function() return require("obsidian").util.smart_action() end,
-      opts   = { buffer = true, expr = true, desc = "Smart action (follow / link)" },
-    },
+  -- The plugin binds <CR> to smart_action (follow link / toggle checkbox /
+  -- cycle heading fold) by default on every Obsidian-managed buffer, so it
+  -- doesn't need to be set here. The `mappings` setup option itself no
+  -- longer has any effect (see :h nvim-surround -> obsidian wiki Keymaps);
+  -- extra buffer-local keymaps are added via callbacks.enter_note instead.
+  callbacks = {
+    enter_note = function()
+      local actions = require("obsidian.actions")
+      -- Toggle checkbox state (cycles through checkboxes defined in ui above).
+      vim.keymap.set("n", "<leader>oc", actions.toggle_checkbox, { buffer = true, desc = "Toggle checkbox" })
+      -- Smart action: in normal mode follows link; in visual creates a link.
+      vim.keymap.set("n", "<leader>oa", actions.smart_action,   { buffer = true, desc = "Smart action (follow / link)" })
+    end,
   },
 })
 
@@ -157,17 +157,17 @@ require("obsidian").setup({
 -- These work from any buffer, not just Obsidian markdown files.
 local map = vim.keymap.set
 
-map("n", "<leader>on", "<cmd>ObsidianNew<CR>",           { desc = "New note" })
-map("n", "<leader>of", "<cmd>ObsidianQuickSwitch<CR>",   { desc = "Find note" })
-map("n", "<leader>og", "<cmd>ObsidianSearch<CR>",        { desc = "Grep vault" })
-map("n", "<leader>od", "<cmd>ObsidianToday<CR>",         { desc = "Daily note (today)" })
-map("n", "<leader>oD", "<cmd>ObsidianYesterday<CR>",     { desc = "Daily note (yesterday)" })
-map("n", "<leader>ob", "<cmd>ObsidianBacklinks<CR>",     { desc = "Backlinks" })
-map("n", "<leader>ot", "<cmd>ObsidianTags<CR>",          { desc = "Tags" })
-map("n", "<leader>ol", "<cmd>ObsidianLinks<CR>",         { desc = "Links in buffer" })
-map("n", "<leader>oL", "<cmd>ObsidianLinkNew<CR>",       { desc = "Link selection to new note" })
-map("n", "<leader>op", "<cmd>ObsidianPasteImg<CR>",      { desc = "Paste image" })
-map("n", "<leader>or", "<cmd>ObsidianRename<CR>",        { desc = "Rename note" })
-map("n", "<leader>oo", "<cmd>ObsidianOpen<CR>",          { desc = "Open in Obsidian app" })
-map("n", "<leader>oT", "<cmd>ObsidianTemplate<CR>",      { desc = "Insert template" })
-map("n", "<leader>ow", "<cmd>ObsidianWorkspace<CR>",     { desc = "Switch workspace" })
+map("n", "<leader>on", "<cmd>Obsidian new<CR>",          { desc = "New note" })
+map("n", "<leader>of", "<cmd>Obsidian quick_switch<CR>", { desc = "Find note" })
+map("n", "<leader>og", "<cmd>Obsidian search<CR>",       { desc = "Grep vault" })
+map("n", "<leader>od", "<cmd>Obsidian today<CR>",        { desc = "Daily note (today)" })
+map("n", "<leader>oD", "<cmd>Obsidian yesterday<CR>",    { desc = "Daily note (yesterday)" })
+map("n", "<leader>ob", "<cmd>Obsidian backlinks<CR>",    { desc = "Backlinks" })
+map("n", "<leader>ot", "<cmd>Obsidian tags<CR>",         { desc = "Tags" })
+map("n", "<leader>ol", "<cmd>Obsidian links<CR>",        { desc = "Links in buffer" })
+map("n", "<leader>oL", "<cmd>Obsidian link_new<CR>",     { desc = "Link selection to new note" })
+map("n", "<leader>op", "<cmd>Obsidian paste_img<CR>",    { desc = "Paste image" })
+map("n", "<leader>or", "<cmd>Obsidian rename<CR>",       { desc = "Rename note" })
+map("n", "<leader>oo", "<cmd>Obsidian open<CR>",         { desc = "Open in Obsidian app" })
+map("n", "<leader>oT", "<cmd>Obsidian template<CR>",     { desc = "Insert template" })
+map("n", "<leader>ow", "<cmd>Obsidian workspace<CR>",    { desc = "Switch workspace" })

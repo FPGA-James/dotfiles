@@ -63,7 +63,8 @@ require("conform").setup({
 })
 
 -- ── Keymaps ───────────────────────────────────────────────────────────────────
--- Overrides the LSP <leader>lf mapping set in lua/lsp.lua.
+-- The only <leader>lf binding (lua/lsp.lua deliberately doesn't set one, to
+-- avoid a buffer-local mapping there shadowing this global one).
 -- conform runs first; if no formatter is configured for the filetype it falls
 -- back to vim.lsp.buf.format().
 vim.keymap.set({ "n", "v" }, "<leader>lf", function()

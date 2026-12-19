@@ -41,6 +41,8 @@ clone "nvim-treesitter"     "https://github.com/nvim-treesitter/nvim-treesitter"
 clone "render-markdown.nvim" "https://github.com/MeanderingProgrammer/render-markdown.nvim"
 clone "md-agenda.nvim"      "https://github.com/zenarvus/md-agenda.nvim"
 clone "neogit.nvim"         "https://github.com/NeogitOrg/neogit"
+clone "orgmode"             "https://github.com/nvim-orgmode/orgmode"
+clone "org-roam.nvim"       "https://github.com/chipsenkbeil/org-roam.nvim"
 
 echo ""
 echo "── Colorschemes ─────────────────────────────────────────────────────────"
@@ -84,6 +86,27 @@ exec "$JAVA_BIN" -Xmx4g -Xms512m -XX:+UseG1GC -jar "$LS_JAR" --stdio "$@"
 SCRIPT
   chmod +x "$LAUNCHER"
   echo "  ✓ created $LAUNCHER"
+fi
+
+echo ""
+echo "── vhdl_ls standard libraries ───────────────────────────────────────────"
+# `cargo install vhdl_ls` only builds the binary — it does NOT include the
+# `vhdl_libraries` data (ieee/std/etc.) bundled in the GitHub release zip.
+# Without it, vhdl_ls panics on startup and never attaches. Sparse-clone just
+# that folder; lsp/vhdl_ls.lua points `-l` at it explicitly.
+VHDL_LIBS="$HOME/.local/share/rust_hdl/vhdl_libraries"
+if [[ -d "$VHDL_LIBS" ]]; then
+  echo "  ✓ vhdl_libraries already exists, skipping"
+else
+  echo "  → fetching vhdl_libraries..."
+  TMP_RUST_HDL="$(mktemp -d)"
+  git clone --depth 1 --filter=blob:none --sparse -q \
+    https://github.com/VHDL-LS/rust_hdl "$TMP_RUST_HDL"
+  git -C "$TMP_RUST_HDL" sparse-checkout set vhdl_libraries
+  mkdir -p "$(dirname "$VHDL_LIBS")"
+  mv "$TMP_RUST_HDL/vhdl_libraries" "$VHDL_LIBS"
+  rm -rf "$TMP_RUST_HDL"
+  echo "  ✓ vhdl_libraries installed to $VHDL_LIBS"
 fi
 
 echo ""

@@ -69,6 +69,8 @@ Get-Plugin "nvim-treesitter"      "nvim-treesitter/nvim-treesitter"
 Get-Plugin "render-markdown.nvim" "MeanderingProgrammer/render-markdown.nvim"
 Get-Plugin "md-agenda.nvim"       "zenarvus/md-agenda.nvim"
 Get-Plugin "neogit.nvim"          "NeogitOrg/neogit"
+Get-Plugin "orgmode"              "nvim-orgmode/orgmode"
+Get-Plugin "org-roam.nvim"        "chipsenkbeil/org-roam.nvim"
 
 Write-Host ""
 Write-Host "-- Colorschemes ---------------------------------------------------------------"
@@ -111,6 +113,35 @@ if (-not $LsJar) {
 & $JavaBin -Xmx4g -Xms512m -XX:+UseG1GC -jar $LsJar.FullName --stdio @args
 '@ | Set-Content -Path $Launcher
     Write-Host "  + created $Launcher"
+}
+
+Write-Host ""
+Write-Host "-- vhdl_ls standard libraries -------------------------------------------------"
+# `cargo install vhdl_ls` only builds the binary -- it does NOT include the
+# `vhdl_libraries` data (ieee/std/etc.) bundled in the GitHub release zip.
+# Without it, vhdl_ls panics on startup and never attaches. Download just the
+# repo zip and keep only the vhdl_libraries folder; lsp/vhdl_ls.lua points
+# `-l` at it explicitly.
+$VhdlLibs = Join-Path $HOME ".local\share\rust_hdl\vhdl_libraries"
+if (Test-Path $VhdlLibs) {
+    Write-Host "  * vhdl_libraries already exists, skipping"
+} else {
+    Write-Host "  -> fetching vhdl_libraries..."
+
+    $tmpZip = Join-Path ([System.IO.Path]::GetTempPath()) "rust_hdl.zip"
+    $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) "rust_hdl-extract"
+    if (Test-Path $tmpDir) { Remove-Item $tmpDir -Recurse -Force }
+
+    Invoke-WebRequest -Uri "https://github.com/VHDL-LS/rust_hdl/archive/HEAD.zip" -OutFile $tmpZip -UseBasicParsing
+    Expand-Archive -Path $tmpZip -DestinationPath $tmpDir -Force
+
+    $extracted = Get-ChildItem -Path $tmpDir -Directory | Select-Object -First 1
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $VhdlLibs) | Out-Null
+    Move-Item -Path (Join-Path $extracted.FullName "vhdl_libraries") -Destination $VhdlLibs
+
+    Remove-Item $tmpZip -Force
+    Remove-Item $tmpDir -Recurse -Force
+    Write-Host "  + vhdl_libraries installed to $VhdlLibs"
 }
 
 Write-Host ""

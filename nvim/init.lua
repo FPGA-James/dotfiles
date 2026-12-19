@@ -23,6 +23,9 @@ require("options")
 -- ── 2. LSP ────────────────────────────────────────────────────────────────────
 require("lsp")
 
+-- ── 2b. HDL compile keybindings (native, not a packadd plugin) ────────────────
+require("compile")
+
 -- ── 3. Colorschemes (load before plugins so colors are ready) ─────────────────
 require("colorschemes")
 
@@ -49,3 +52,5 @@ require("plugins.claude-preview")
 require("plugins.md-agenda")
 require("plugins.render-markdown")
 require("plugins.obsidian")
+-- require("plugins.orgmode")  -- disabled: superseded by obsidian/md-agenda
+-- require("plugins.org-roam") -- disabled: superseded by obsidian/md-agenda

@@ -69,6 +69,8 @@ Get-Plugin "nvim-treesitter"      "nvim-treesitter/nvim-treesitter"
 Get-Plugin "render-markdown.nvim" "MeanderingProgrammer/render-markdown.nvim"
 Get-Plugin "md-agenda.nvim"       "zenarvus/md-agenda.nvim"
 Get-Plugin "neogit.nvim"          "NeogitOrg/neogit"
+Get-Plugin "orgmode"              "nvim-orgmode/orgmode"
+Get-Plugin "org-roam.nvim"        "chipsenkbeil/org-roam.nvim"
 
 Write-Host ""
 Write-Host "-- Colorschemes ---------------------------------------------------------------"

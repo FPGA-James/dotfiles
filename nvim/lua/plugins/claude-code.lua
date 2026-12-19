@@ -76,14 +76,15 @@ require("claude-code").setup({
   keymaps = {
     toggle = {
       -- Main toggle: open/close the Claude Code terminal.
-      -- Mapped under <leader>c to match the AI group in which-key.
-      normal   = "<leader>cc",
-      terminal = "<leader>cc",
+      -- Mapped under <leader>C to match the AI group in which-key
+      -- (lowercase <leader>c is the "make / compile" group).
+      normal   = "<leader>Cc",
+      terminal = "<leader>Cc",
 
       -- Variant keymaps (normal mode only).
       variants = {
-        continue = "<leader>cR", -- resume most recent conversation
-        verbose  = "<leader>cV", -- launch with verbose output
+        continue = "<leader>CR", -- resume most recent conversation
+        verbose  = "<leader>CV", -- launch with verbose output
       },
     },
     -- <C-h/j/k/l> navigation out of the terminal window.

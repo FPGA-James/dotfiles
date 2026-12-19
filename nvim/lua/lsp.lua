@@ -64,10 +64,13 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local buf  = ev.buf
     local opts = { buffer = buf, silent = true }
 
-    -- Navigation
-    vim.keymap.set("n", "gd",  vim.lsp.buf.definition,      vim.tbl_extend("force", opts, { desc = "Go to definition" }))
-    vim.keymap.set("n", "gD",  vim.lsp.buf.declaration,     vim.tbl_extend("force", opts, { desc = "Go to declaration" }))
-    vim.keymap.set("n", "gt",  vim.lsp.buf.type_definition, vim.tbl_extend("force", opts, { desc = "Go to type definition" }))
+    -- Navigation: gd/gD/gt are handled by plugins/snacks/picker.lua (opens a
+    -- picker rather than jumping directly). Deliberately not bound here —
+    -- buffer-local keymaps always beat global ones on the same key, so a
+    -- second binding here would silently shadow the picker version.
+
+    -- Code action
+    vim.keymap.set({ "n", "v" }, "<leader>la", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "Code action" }))
 
     -- Workspace
     vim.keymap.set("n", "<leader>lwa", vim.lsp.buf.add_workspace_folder,    vim.tbl_extend("force", opts, { desc = "Add workspace folder" }))
@@ -76,15 +79,16 @@ vim.api.nvim_create_autocmd("LspAttach", {
       print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
     end, vim.tbl_extend("force", opts, { desc = "List workspace folders" }))
 
-    -- Formatting
-    vim.keymap.set({ "n", "v" }, "<leader>lf", function()
-      vim.lsp.buf.format({ async = true })
-    end, vim.tbl_extend("force", opts, { desc = "Format buffer / range" }))
+    -- Formatting: <leader>lf is handled by plugins/conform.lua (conform
+    -- first, LSP as fallback via lsp_format = "fallback"). Not bound here
+    -- for the same buffer-local-shadowing reason as gd/gD/gt above.
 
     -- Diagnostics
     vim.keymap.set("n", "[d",         function() vim.diagnostic.jump({ count = -1, float = true }) end, vim.tbl_extend("force", opts, { desc = "Prev diagnostic" }))
     vim.keymap.set("n", "]d",         function() vim.diagnostic.jump({ count =  1, float = true }) end, vim.tbl_extend("force", opts, { desc = "Next diagnostic" }))
-    vim.keymap.set("n", "<leader>ld", vim.diagnostic.open_float, vim.tbl_extend("force", opts, { desc = "Show diagnostic float" }))
+    -- <leader>ld is handled by plugins/snacks/picker.lua (diagnostics
+    -- picker); [d/]d above already show a float when jumping, so the
+    -- standalone open_float is redundant with the shadowing problem removed.
     vim.keymap.set("n", "<leader>lq", vim.diagnostic.setloclist, vim.tbl_extend("force", opts, { desc = "Diagnostics to loclist" }))
 
     -- Inlay hints (Neovim 0.10+)

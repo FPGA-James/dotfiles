@@ -10,7 +10,8 @@
 --   nvim-treesitter with markdown + markdown_inline parsers (see plugins/treesitter.lua)
 --   nvim-web-devicons (optional, already installed)
 --
--- Note: obsidian.nvim UI is disabled in plugins/obsidian.lua to avoid conflicts.
+-- Note: obsidian.nvim (disabled, see init.lua) also had a UI it left off in
+-- favor of this plugin, back when both were active.
 -- =============================================================================
 
 vim.cmd.packadd("render-markdown.nvim")

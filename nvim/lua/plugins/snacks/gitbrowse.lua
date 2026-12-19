@@ -5,7 +5,9 @@
 -- =============================================================================
 
 -- ── Keymaps ───────────────────────────────────────────────────────────────────
-vim.keymap.set({ "n", "v" }, "<leader>gb", function() Snacks.gitbrowse() end,
+-- <leader>gO not gb: gitsigns.lua's buffer-local <leader>gb ("Blame line")
+-- would otherwise shadow this global one in every git-tracked buffer.
+vim.keymap.set({ "n", "v" }, "<leader>gO", function() Snacks.gitbrowse() end,
   { desc = "Git browse (open in browser)" })
 
 return {

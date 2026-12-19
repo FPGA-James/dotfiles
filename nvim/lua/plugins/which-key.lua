@@ -152,7 +152,8 @@ wk.add({
 
   -- ── Groups ────────────────────────────────────────────────────────────────
   { "<leader>a",  group = "agenda" },
-  { "<leader>c",  group = "ai / claude" },
+  { "<leader>c",  group = "make / compile" },
+  { "<leader>C",  group = "ai / claude" },
   { "<leader>d",  group = "diff preview" },
   { "<leader>o",  group = "obsidian" },
   { "<leader>b",  group = "buffers" },
@@ -240,8 +241,29 @@ wk.add({
   },
 
   -- ── Diagnostics / quickfix ────────────────────────────────────────────────
-  -- LSP navigation ([d / ]d / <leader>ld / <leader>lq) is in lua/lsp.lua.
-  -- These are project-wide or quickfix-oriented shortcuts.
+  -- [d / ]d and <leader>lq are in lua/lsp.lua; <leader>ld is in
+  -- plugins/snacks/picker.lua. These are project-wide or quickfix-oriented
+  -- shortcuts.
+  {
+    "]q",
+    "<cmd>cnext<CR>",
+    desc = "Next quickfix entry",
+  },
+  {
+    "[q",
+    "<cmd>cprev<CR>",
+    desc = "Prev quickfix entry",
+  },
+  {
+    "]l",
+    "<cmd>lnext<CR>",
+    desc = "Next loclist entry",
+  },
+  {
+    "[l",
+    "<cmd>lprev<CR>",
+    desc = "Prev loclist entry",
+  },
   {
     "<leader>xx",
     function() Snacks.picker.diagnostics_buffer() end,
@@ -274,13 +296,14 @@ wk.add({
   },
 
   -- ── Minuet AI ─────────────────────────────────────────────────────────────
+  -- Under <leader>C (AI/claude group) — lowercase <leader>c is "make / compile".
   {
-    "<leader>cm",
+    "<leader>Cm",
     function() require("minuet.virtualtext").action.toggle_auto_trigger() end,
     desc = "Minuet: toggle auto-suggest",
   },
   {
-    "<leader>cM",
+    "<leader>CM",
     function() require("minuet.duet").action.predict() end,
     desc = "Minuet: complete (manual)",
   },

@@ -20,21 +20,12 @@ vim.cmd.packadd("nvim-surround")
 
 require("nvim-surround").setup({
   -- All options below are the defaults — uncomment to override.
-
-  -- ── Keymaps ───────────────────────────────────────────────────────────────
-  keymaps = {
-    insert          = "<C-g>s",
-    insert_line     = "<C-g>S",
-    normal          = "ys",
-    normal_cur      = "yss",   -- surround current line
-    normal_line     = "yS",
-    normal_cur_line = "ySS",
-    visual          = "S",
-    visual_line     = "gS",
-    delete          = "ds",
-    change          = "cs",
-    change_line     = "cS",
-  },
+  --
+  -- As of nvim-surround v4, keymaps are no longer configured via setup() —
+  -- the defaults below (ys/yss/yS/ySS/S/gS/ds/cs/cS, <C-g>s/<C-g>S in insert
+  -- mode) are applied automatically just by packadd-ing the plugin. To
+  -- change them, disable the defaults with vim.g.nvim_surround_no_*_mappings
+  -- and bind the <Plug> mappings yourself (see :h nvim-surround.keymaps).
 
   -- ── Aliases ───────────────────────────────────────────────────────────────
   -- Map a character to a pair. e.g. "q" → `...` for quick backtick wrapping.

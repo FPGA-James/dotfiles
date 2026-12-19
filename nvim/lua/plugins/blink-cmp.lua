@@ -33,11 +33,9 @@ require("blink.cmp").setup({
     -- Ordered list of active sources for normal buffers.
     default = { "lsp", "path", "snippets", "buffer", "minuet" },
 
-    -- In markdown buffers also complete [[wikilinks]], #tags, and new note titles
-    -- via the obsidian.nvim community fork's built-in blink sources.
-    per_filetype = {
-      markdown = { "obsidian", "obsidian_tags", "obsidian_new", "lsp", "path", "snippets", "buffer", "minuet" },
-    },
+    -- Note: markdown previously also completed [[wikilinks]]/#tags via
+    -- obsidian.nvim's blink sources; that fork is disabled (see
+    -- plugins/obsidian.lua), so markdown now just uses the default sources.
 
     -- Custom provider configuration for minuet AI completions.
     providers = {

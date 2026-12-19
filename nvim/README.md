@@ -18,6 +18,8 @@ with `vim.cmd.packadd()`. LSP uses Neovim 0.11+'s native `vim.lsp.enable()`.
 | **lazygit** | Git TUI (`brew install lazygit`) |
 | **Nerd Font** | Icons in lualine, explorer, picker, gitsigns |
 | **marksman** | Markdown LSP (`brew install marksman`) |
+export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
+
 
 ---
 
